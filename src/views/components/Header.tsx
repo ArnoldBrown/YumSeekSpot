@@ -1,28 +1,11 @@
+// src/views/components/Header.tsx
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import colors from '../../theme/colors';
+import { View, Text } from 'react-native';
 
-interface Props {
-  title: string;
-}
-
-const Header = ({ title }: Props) => (
-  <View style={styles.container}>
-    <Text style={styles.title}>{title}</Text>
+const Header = ({ title }: { title: string }) => (
+  <View style={{ paddingVertical: 16 }}>
+    <Text style={{ fontSize: 24, fontWeight: '700' }}>{title}</Text>
   </View>
 );
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.primary,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  title: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-});
 
 export default Header;

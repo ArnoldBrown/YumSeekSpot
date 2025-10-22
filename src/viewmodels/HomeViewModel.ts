@@ -1,20 +1,22 @@
-import { useCartStore } from '../store/useCartStore';
+// src/viewmodels/HomeViewModel.ts
+import { useState, useEffect } from 'react';
 import { getFoods } from '../api/foodService';
-import { useEffect, useState } from 'react';
+import { Food } from '../models/Food';
 
 export const useHomeViewModel = () => {
-  const { addToCart } = useCartStore();
-  const [foods, setFoods] = useState<any[]>([]);
+  const [foods, setFoods] = useState<Food[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchFoods = async () => {
-      const data = await getFoods();
-      setFoods(data);
-      setLoading(false);
-    };
-    fetchFoods();
+    loadFoods();
   }, []);
 
-  return { foods, loading, addToCart };
+  const loadFoods = async () => {
+    setLoading(true);
+    const data = await getFoods();
+    setFoods(data);
+    setLoading(false);
+  };
+
+  return { foods, loading, reload: loadFoods };
 };

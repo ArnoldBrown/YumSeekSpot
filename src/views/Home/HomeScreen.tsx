@@ -1,46 +1,37 @@
+// src/views/Home/HomeScreen.tsx
 import React from 'react';
-import { View, FlatList, Text, Image, StyleSheet } from 'react-native';
+import { View, FlatList, ActivityIndicator } from 'react-native';
 import { useHomeViewModel } from '../../viewmodels/HomeViewModel';
-import AppButton from '../components/AppButton';
+import { useCartStore } from '../../store/useCartStore';
+import FoodCard from '../components/FoodCard';
 import Header from '../components/Header';
-import EmptyView from '../components/EmptyView';
+import Spacer from '../components/Spacer';
 
 const HomeScreen = () => {
-  const { foods, loading, addToCart } = useHomeViewModel();
+  const { foods, loading } = useHomeViewModel();
+  const addToCart = useCartStore((state) => state.addToCart);
 
-  if (loading) return <EmptyView message="Loading foods..." />;
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#ff6347" />
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1, padding: 16, backgroundColor: '#f9f9f9' }}>
       <Header title="YumSeek" />
       <FlatList
         data={foods}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Image source={{ uri: item.image }} style={styles.image} />
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={styles.price}>₹{item.price}</Text>
-            <AppButton title="Add to Cart" onPress={() => addToCart(item)} />
-          </View>
+          <FoodCard item={item} onAdd={() => addToCart(item)} />
         )}
+        ItemSeparatorComponent={() => <Spacer height={12} />}
       />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  card: {
-    margin: 12,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: '#fff',
-    elevation: 3,
-  },
-  image: { width: '100%', height: 150, borderRadius: 8 },
-  name: { fontSize: 18, fontWeight: '600', marginVertical: 4 },
-  price: { fontSize: 16, color: '#444', marginBottom: 8 },
-});
 
 export default HomeScreen;
