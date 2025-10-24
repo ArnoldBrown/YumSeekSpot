@@ -9,7 +9,10 @@ interface CartItem extends Food {
 interface CartState {
   cart: CartItem[];
   addToCart: (item: Food) => void;
+  increase: (id: number) => void;
+  decrease: (id: number) => void;
   removeFromCart: (id: number) => void;
+  clearCart: () => void;
 }
 
 export const useCartStore = create<CartState>((set) => ({
@@ -26,8 +29,23 @@ export const useCartStore = create<CartState>((set) => ({
       }
       return { cart: [...state.cart, { ...item, quantity: 1 }] };
     }),
+  increase: (id) =>
+    set((state) => ({
+      cart: state.cart.map((f) =>
+        f.id === id ? { ...f, quantity: f.quantity + 1 } : f
+      ),
+    })),
+  decrease: (id) =>
+    set((state) => ({
+      cart: state.cart
+        .map((f) =>
+          f.id === id ? { ...f, quantity: Math.max(1, f.quantity - 1) } : f
+        )
+        .filter((f) => f.quantity > 0),
+    })),
   removeFromCart: (id) =>
     set((state) => ({
       cart: state.cart.filter((item) => item.id !== id),
     })),
+  clearCart: () => set({ cart: [] }),
 }));
